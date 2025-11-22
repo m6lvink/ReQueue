@@ -37,7 +37,7 @@ After installing, go to Tools > ReQueue Settings to configure:
 
 1. Review cards normally
 2. If you accidentally reveal a card, click a button (Again/Hard/Good/Easy)
-3. Press Ctrl+Shift+U immediately after
+3. Press **Ctrl+Shift+U** immediately after
 4. The card is undone and buried
 5. Continue reviewing
 6. The card reappears after your cooldown distance
@@ -47,8 +47,8 @@ You can undo multiple cards in the same session. Each card tracks independently 
 ## Notes
 
 - Only works during review (not preview or browse mode)
-- Must press the shortcut after clicking a button
-- Shortcut changes require restarting Anki
+- Must press the shortcut immediately after rating a card (relies on Anki's undo function)
+- **Safety:** If you press the shortcut repeatedly for the same card, the add-on will say "Already requeued" and ignore the extra input.
 - Each card reappears based on when it was buried, not when the last card was buried
 
 ## Requirements
