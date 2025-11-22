@@ -62,19 +62,25 @@ def onAnswered(reviewer, card, ease):
     cooldown = cfg.get("cooldownDistance", 15)
     
     cards_to_remove = []
+    did_unbury = False
+
     for i, (card_id, orig_queue, buried_at) in enumerate(heldCards):
         cards_since = reviewCount - buried_at
         if cards_since >= cooldown:
             if unburyCard(card_id, orig_queue):
-                try:
-                    mw.col.reset()
-                except:
-                    pass
+                did_unbury = True
             cards_to_remove.append(i)
 
     # Remove unburied cards from list (reverse order to preserve indices)
     for i in reversed(cards_to_remove):
         heldCards.pop(i)
+    
+    # Only reset the collection once, outside the loop
+    if did_unbury:
+        try:
+            mw.col.reset()
+        except:
+            pass
 
 def undoAndReshuffle():
     global heldCards, reviewCount
@@ -392,9 +398,10 @@ def openDashboard():
 def setupShortcut():
     try:
         cfg = loadConfig()
-        shortcut = QShortcut(QKeySequence(cfg.get("shortcutKey", getDefaultShortcut())), mw)
-        shortcut.setContext(Qt.ShortcutContext.ApplicationShortcut)
-        shortcut.activated.connect(undoAndReshuffle)
+        # IMPORTANT: Assign to mw to prevent Garbage Collection of the shortcut
+        mw.requeue_shortcut = QShortcut(QKeySequence(cfg.get("shortcutKey", getDefaultShortcut())), mw)
+        mw.requeue_shortcut.setContext(Qt.ShortcutContext.ApplicationShortcut)
+        mw.requeue_shortcut.activated.connect(undoAndReshuffle)
     except:
         pass
 
