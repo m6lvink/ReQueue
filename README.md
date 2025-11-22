@@ -4,7 +4,7 @@ Accidentally revealed a card before you could recall it? This add-on lets you un
 
 ## What It Does
 
-Press Ctrl+Shift+U immediately after seeing a card's answer to undo the review. The card is temporarily buried and will reappear after a set number of cards (default: 15).
+Press **Ctrl+Shift+U** immediately after rating a card to undo the review. The card is temporarily buried and will reappear after a set number of cards (default: 15).
 
 Useful when you:
 - Click "Show Answer" too early
@@ -15,6 +15,7 @@ Useful when you:
 
 - Undo multiple cards per session - each tracks its own cooldown
 - No limit on how many cards you can undo
+- **Duplicate Protection:** Prevents accidental double-queueing if you press the shortcut multiple times
 - Original intervals preserved (review was undone)
 - Works across all card types (new, learning, review)
 
