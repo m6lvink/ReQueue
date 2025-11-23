@@ -48,7 +48,7 @@ You can undo multiple cards in the same session. Each card tracks independently 
 
 - Only works during review (not preview or browse mode)
 - Must press the shortcut immediately after rating a card (relies on Anki's undo function)
-- **Safety:** If you press the shortcut repeatedly for the same card, the add-on will say "Already requeued" and ignore the extra input.
+- **Safety:** If you press the shortcut multiple times for the same card, the add-on will notify you that it is "Already requeued" and ignore the extra inputs.
 - Each card reappears based on when it was buried, not when the last card was buried
 
 ## Requirements
@@ -62,4 +62,4 @@ For issues or suggestions, leave a review on AnkiWeb!
 
 ## License
 
-MIT 
+Created by MK
