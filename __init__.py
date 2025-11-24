@@ -277,4 +277,36 @@ class DashboardDialog(QDialog):
         self.setLayout(layout)
 
 def onProfileWillClose():
-    pass
+    requeueManager.resetSession()
+
+def openDashboard():
+    dlg = DashboardDialog(mw)
+    dlg.exec()
+
+def refreshShortcut():
+    if requeueManager.shortcutInstance:
+        requeueManager.shortcutInstance.setEnabled(False)
+        requeueManager.shortcutInstance.setParent(None)
+        requeueManager.shortcutInstance = None
+        
+    seq = requeueManager.config.get("shortcutKey", "Ctrl+Shift+U")
+    if not seq.strip(): return
+    try:
+        sc = QShortcut(QKeySequence(seq), mw)
+        sc.setContext(Qt.ShortcutContext.ApplicationShortcut)
+        sc.activated.connect(requeueManager.performUndoAndReshuffle)
+        requeueManager.shortcutInstance = sc
+    except:
+        print(f"ReQueue: Invalid shortcut {seq}")
+
+def setupMenu():
+    try:
+        a = QAction("ReQueue Settings", mw)
+        a.triggered.connect(openDashboard)
+        mw.form.menuTools.addAction(a)
+    except: pass
+
+gui_hooks.reviewer_did_answer_card.append(requeueManager.onAnswered)
+gui_hooks.profile_will_close.append(onProfileWillClose)
+gui_hooks.main_window_did_init.append(refreshShortcut)
+gui_hooks.main_window_did_init.append(setupMenu)
