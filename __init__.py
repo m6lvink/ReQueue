@@ -198,3 +198,83 @@ class DashboardDialog(QDialog):
         parts = []
         
         if mods & Qt.KeyboardModifier.ControlModifier: parts.append("Ctrl")
+        if mods & Qt.KeyboardModifier.AltModifier: parts.append("Alt")
+        if mods & Qt.KeyboardModifier.ShiftModifier: parts.append("Shift")
+        if mods & Qt.KeyboardModifier.MetaModifier: parts.append("Meta")
+        if keyText: parts.append(keyText)
+        
+        self.shortcutEdit.setText("+".join(parts))
+        self.stopRecording()
+    
+    def startRecording(self):
+        self.recording = True
+        self.recordBtn.setText("Press keys...")
+        self.recordBtn.setStyleSheet("background-color: #d32f2f; color: white;")
+        self.shortcutEdit.clear()
+    
+    def stopRecording(self):
+        self.recording = False
+        self.recordBtn.setText("Record")
+        self.recordBtn.setStyleSheet("")
+    
+    def doSave(self):
+        if self.recording: self.stopRecording()
+        requeueManager.config["cooldownDistance"] = self.cooldownSpin.value()
+        requeueManager.config["shortcutKey"] = self.shortcutEdit.text()
+        requeueManager.saveConfig()
+        refreshShortcut()
+        tooltip("Saved", period=1000)
+        self.accept()
+        
+    def buildUI(self):
+        layout = QVBoxLayout()
+        
+        infoBox = QGroupBox("Info")
+        l = QVBoxLayout()
+        l.addWidget(QLabel("Undo review -> Bury card -> Auto-unbury after cooldown."))
+        infoBox.setLayout(l)
+        layout.addWidget(infoBox)
+        
+        settingsBox = QGroupBox("Configuration")
+        sl = QVBoxLayout()
+        
+        # Cooldown
+        cl = QHBoxLayout()
+        cl.addWidget(QLabel("Cooldown Distance:"))
+        self.cooldownSpin = QSpinBox()
+        self.cooldownSpin.setRange(1, 999)
+        self.cooldownSpin.setValue(self.cfg.get("cooldownDistance", 15))
+        cl.addWidget(self.cooldownSpin)
+        cl.addStretch()
+        sl.addLayout(cl)
+        
+        # Shortcut
+        scl = QHBoxLayout()
+        scl.addWidget(QLabel("Shortcut:"))
+        self.shortcutEdit = QLineEdit()
+        self.shortcutEdit.setText(self.cfg.get("shortcutKey", "Ctrl+Shift+U"))
+        self.shortcutEdit.setReadOnly(True) 
+        scl.addWidget(self.shortcutEdit)
+        self.recordBtn = QPushButton("Record")
+        self.recordBtn.clicked.connect(self.startRecording)
+        scl.addWidget(self.recordBtn)
+        sl.addLayout(scl)
+        
+        settingsBox.setLayout(sl)
+        layout.addWidget(settingsBox)
+        
+        # Buttons
+        btns = QHBoxLayout()
+        save = QPushButton("Save")
+        save.clicked.connect(self.doSave)
+        close = QPushButton("Cancel")
+        close.clicked.connect(self.reject)
+        btns.addStretch()
+        btns.addWidget(save)
+        btns.addWidget(close)
+        layout.addLayout(btns)
+        
+        self.setLayout(layout)
+
+def onProfileWillClose():
+    pass
