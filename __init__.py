@@ -38,4 +38,54 @@ class ReQueueManager:
                 self.config = DEFAULT_CONFIG.copy()
 
     def validateConfig(self, cfg):
+        clean = DEFAULT_CONFIG.copy()
+        if "cooldownDistance" in cfg and isinstance(cfg["cooldownDistance"], int):
+            clean["cooldownDistance"] = cfg["cooldownDistance"]
+        if "shortcutKey" in cfg and isinstance(cfg["shortcutKey"], str):
+            clean["shortcutKey"] = cfg["shortcutKey"]
+        return clean
+
+    def saveConfig(self):
+        try:
+            with open(CONFIG_FILE, 'w', encoding='utf-8') as f:
+                json.dump(self.config, f, ensure_ascii=False, indent=2)
+        except:
+            print("ReQueue: Save failed")
+
+    def resetSession(self):
+        try:
+            if self.heldCards and mw.col:
+                self.unburyAllHeld()
+        except:
+            pass
+        finally:
+            self.heldCards.clear()
+            self.reviewCount = 0
+            self.processingAnswer = False
+
+    def unburyCard(self, cardId, targetQueue):
+        if targetQueue is None or not mw.col or not mw.col.db:
+            return False
+        try:
+            card = mw.col.get_card(cardId)
+            # Only unbury if currently buried (-2 user, -3 sched)
+            if card.queue in (-2, -3):
+                card.queue = targetQueue
+                mw.col.update_card(card)
+                return True
+        except:
+            return False # Card likely deleted
+        return False
+
+    def unburyAllHeld(self):
+        didUnbury = False
+        for cardId, origQueue, _ in list(self.heldCards):
+            if self.unburyCard(cardId, origQueue):
+                didUnbury = True
+        
+        if didUnbury:
+            try:
+                mw.col.reset()
+            except:
+                pass
         pass
