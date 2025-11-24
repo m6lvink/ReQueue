@@ -138,3 +138,63 @@ class ReQueueManager:
             mw.col.undo()
         except:
             tooltip("Undo failed", period=1500)
+            return
+
+        try:
+            card = mw.col.get_card(cardId)
+            savedQueue = card.queue
+            
+            # Don't hijack already suspended/buried cards
+            if savedQueue in (-1, -2, -3):
+                tooltip("Restored (keeping original status)", period=2000)
+                return
+            
+            card.queue = -2
+            mw.col.update_card(card)
+            
+            self.heldCards.append((cardId, savedQueue, self.reviewCount))
+            mw.col.reset()
+            
+            if mw.reviewer:
+                mw.reviewer.nextCard()
+
+            # Handle empty deck scenario
+            if not getattr(mw.reviewer, 'card', None):
+                self.unburyAllHeld()
+                if mw.reviewer: mw.reviewer.nextCard()
+                self.heldCards.clear()
+                tooltip("Deck empty: returned cards immediately", period=2500)
+            else:
+                count = len(self.heldCards)
+                tooltip(f"Requeued ({count} cards hidden)", period=2000)
+
+        except:
+            traceback.print_exc()
+            tooltip("Critical error during requeue", period=2000)
+
+requeueManager = ReQueueManager()
+
+class DashboardDialog(QDialog):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("ReQueue Settings")
+        self.resize(500, 450)
+        self.cfg = requeueManager.config.copy()
+        self.recording = False
+        self.buildUI()
+    
+    def keyPressEvent(self, event):
+        if not self.recording:
+            super().keyPressEvent(event)
+            return
+        
+        key = event.key()
+        mods = event.modifiers()
+        
+        if key in (Qt.Key.Key_Shift, Qt.Key.Key_Control, Qt.Key.Key_Alt, Qt.Key.Key_Meta):
+            return
+        
+        keyText = QKeySequence(key).toString()
+        parts = []
+        
+        if mods & Qt.KeyboardModifier.ControlModifier: parts.append("Ctrl")
