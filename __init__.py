@@ -88,4 +88,53 @@ class ReQueueManager:
                 mw.col.reset()
             except:
                 pass
-        pass
+
+    def onAnswered(self, reviewer, card, ease):
+        if self.processingAnswer: return
+        self.processingAnswer = True
+        
+        try:
+            mw.lastReviewedCid = card.id
+            self.reviewCount += 1
+            cooldown = self.config.get("cooldownDistance", 15)
+            toRemove = []
+            didUnbury = False
+
+            for i, (cardId, origQueue, buriedAt) in enumerate(self.heldCards):
+                if (self.reviewCount - buriedAt) >= cooldown:
+                    if self.unburyCard(cardId, origQueue):
+                        didUnbury = True
+                    toRemove.append(i)
+
+            for i in reversed(toRemove):
+                self.heldCards.pop(i)
+            
+            if didUnbury:
+                mw.col.reset()
+        except:
+            traceback.print_exc()
+        finally:
+            self.processingAnswer = False
+
+    def performUndoAndReshuffle(self):
+        if not mw.reviewer or not getattr(mw, 'lastReviewedCid', None):
+            tooltip("No card to requeue", period=1500)
+            return
+        
+        cardId = mw.lastReviewedCid
+        cooldown = self.config.get("cooldownDistance", 15)
+
+        # Prevent duplicates
+        for heldId, _, buriedAt in self.heldCards:
+            if heldId == cardId:
+                remaining = max(0, cooldown - (self.reviewCount - buriedAt))
+                tooltip(f"Already requeued! ({remaining} left)", period=2000)
+                return
+
+        try:
+            if not mw.col.undo_status().undo:
+                tooltip("Nothing to undo", period=1500)
+                return
+            mw.col.undo()
+        except:
+            tooltip("Undo failed", period=1500)
