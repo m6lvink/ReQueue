@@ -37,3 +37,9 @@ def setupMenu():
         mw.form.menuTools.addAction(menuAction)
     except:
         pass
+
+# Hook connections
+gui_hooks.reviewer_did_answer_card.append(reQueueManager.onAnswered)
+gui_hooks.profile_will_close.append(onProfileWillClose)
+gui_hooks.main_window_did_init.append(refreshShortcut)
+gui_hooks.main_window_did_init.append(setupMenu)
