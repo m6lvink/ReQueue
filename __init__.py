@@ -22,3 +22,18 @@ def refreshShortcut():
     if not sequenceString:
         return
         
+    try:
+        newShortcut = QShortcut(QKeySequence(sequenceString), mw)
+        newShortcut.setContext(Qt.ShortcutContext.ApplicationShortcut)
+        newShortcut.activated.connect(reQueueManager.performUndoAndReshuffle)
+        reQueueManager.shortcutInstance = newShortcut
+    except:
+        print("ReQueue: Shortcut error")
+
+def setupMenu():
+    try:
+        menuAction = QAction("ReQueue Settings", mw)
+        menuAction.triggered.connect(openDashboard)
+        mw.form.menuTools.addAction(menuAction)
+    except:
+        pass
