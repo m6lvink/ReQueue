@@ -1,7 +1,7 @@
 '''
 ReQueue Add-on
 Author: MK
-Version: 3.9.0
+Version: 4.3.1
 '''
 from aqt import mw, gui_hooks
 from aqt.qt import *
